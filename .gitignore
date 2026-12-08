@@ -1,0 +1,14 @@
+# Jangan pernah unggah kunci, sertifikat dengan kunci, atau data rahasia
+*.key
+*.pem
+*.p12
+*.pfx
+.env
+*password*
+*token*
+
+# File sementara editor / sistem
+*.swp
+*~
+.DS_Store
+Thumbs.db
