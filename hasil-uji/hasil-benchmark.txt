@@ -1,0 +1,35 @@
+RINGKASAN PENGUJIAN APACHEBENCH
+Sumber: BAB V bagian 5.7, Gambar 5.16–5.27, Tabel 5.1, dan kesimpulan BAB VI.
+Target: https://situs1.local/
+
+Jumlah permintaan | Konkurensi | Percobaan          | Failed requests | Requests/second
+1.000             | 10         | 1                  | 0               | 4.848,41
+1.000             | 10         | 2                  | 0               | 4.698,43
+1.000             | 10         | 3                  | 0               | 4.954,47
+1.000             | 50         | 1                  | 16              | 4.519,45
+1.000             | 50         | 2                  | 30              | 4.815,52
+1.000             | 50         | 3                  | 15              | 5.072,67
+1.000             | 50         | Ringkasan tambahan | 0              | 1.410,36
+1.000             | 100        | 1                  | 418             | 1.228,46
+1.000             | 100        | 2                  | 257             | 3.373,06
+1.000             | 100        | 3                  | 300             | 3.063,06
+100.000           | 10         | Pengujian tambahan | 0              | 10.597,29
+
+CATATAN:
+- Angka di atas disalin dari keterangan gambar dan kesimpulan laporan.
+- Baris ringkasan tambahan pada konkurensi 50 dicatat terpisah karena laporan
+  menampilkan keluaran ringkas lain: 0 failed requests dan 1.410,36 req/s.
+- Hasil berbeda antarpercobaan. Beberapa pengujian konkurensi 50 dan 100
+  mencatat failed requests.
+- Pengujian 100.000 permintaan pada konkurensi 10 mencatat 0 failed requests
+  dan 10.597,29 requests/second.
+- Throughput bukan nilai tetap; hasil dipengaruhi tingkat beban dan kondisi sistem.
+
+Contoh perintah pengujian ulang (gunakan hanya pada server/lab milik kelompok):
+    ab -n 1000 -c 10 https://situs1.local/
+    ab -n 1000 -c 50 https://situs1.local/
+    ab -n 1000 -c 100 https://situs1.local/
+
+Untuk sertifikat self-signed, periksa opsi TLS yang didukung oleh versi ab melalui
+`ab -h`. Perintah di atas adalah contoh pengujian ulang, bukan klaim salinan
+persis command yang tampak pada screenshot laporan.

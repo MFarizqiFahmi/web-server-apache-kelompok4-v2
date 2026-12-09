@@ -1,0 +1,22 @@
+RINGKASAN PENGUJIAN HTTP, HTTPS, DAN VIRTUAL HOST
+Sumber: BAB V laporan, bagian 5.3, 5.4, dan analisis 5.10.
+
+Domain: situs1.local dan situs2.local
+IP server pada laporan: 192.168.1.6
+
+Hasil yang didokumentasikan:
+- situs1.local berhasil diresolusikan dari komputer client ke 192.168.1.6.
+- Permintaan HTTP diarahkan ke HTTPS.
+- Pemeriksaan HTTPS menggunakan curl memperoleh respons 200 OK pada kedua domain.
+- situs1.local menampilkan "Selamat Datang di Situs 1".
+- situs2.local menampilkan "Selamat Datang di Situs 2".
+
+Perintah pemeriksaan:
+    curl -I http://situs1.local/
+    curl -k -I https://situs1.local/
+    curl -I http://situs2.local/
+    curl -k -I https://situs2.local/
+
+Opsi -k digunakan untuk pengujian lokal karena sertifikat bersifat self-signed.
+Ringkasan laporan menyebut redirect HTTP ke HTTPS dan respons HTTPS 200 OK;
+file ini tidak mengarang header atau keluaran mentah curl yang tidak tercantum.

@@ -1,0 +1,15 @@
+RINGKASAN PENGUJIAN FIREWALL DAN PORT
+Sumber: BAB V bagian 5.6 dan Gambar 5.15.
+
+Hasil yang didokumentasikan:
+- UFW berstatus aktif.
+- Kebijakan default: deny untuk koneksi masuk dan allow untuk koneksi keluar.
+- Aturan mengizinkan OpenSSH, HTTP, dan HTTPS.
+- Port 22, 80, dan 443 terlihat berstatus LISTEN pada pemeriksaan socket.
+
+Perintah pemeriksaan:
+    sudo ufw status verbose
+    sudo ss -tulpen | grep -E ':22|:80|:443'
+
+Catatan: status LISTEN menunjukkan layanan mendengarkan pada port tersebut.
+Aturan firewall UFW dan status socket merupakan dua pemeriksaan berbeda.

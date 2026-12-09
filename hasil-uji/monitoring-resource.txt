@@ -1,0 +1,25 @@
+RINGKASAN PEMANTAUAN CPU, RAM, DAN PENYIMPANAN
+Sumber: BAB V bagian 5.8 dan Gambar 5.28–5.29.
+
+Alat:
+- free -h: kapasitas dan penggunaan memori.
+- df -h: kapasitas dan penggunaan penyimpanan.
+- vmstat: statistik proses, memori, swap, I/O, dan CPU.
+- htop: daftar proses, penggunaan CPU/memori, dan load average.
+
+Informasi yang tertulis pada laporan:
+- Ubuntu 24.04.5 LTS.
+- Total RAM yang terlihat: sekitar 3,8 GiB.
+- RAM tersedia saat screenshot: sekitar 2,5 GiB.
+- Partisi yang diperiksa: kapasitas 51 GB dengan penggunaan 40%.
+- htop digunakan untuk melihat proses, CPU, memori, dan load average.
+
+Laporan tidak mencantumkan persentase CPU atau nilai load average secara rinci
+dalam teks. Karena itu file ini tidak menambahkan angka CPU lain. Nilai tersebut
+merupakan kondisi saat screenshot diambil, bukan kondisi tetap server.
+
+Perintah pemeriksaan:
+    free -h
+    df -h
+    vmstat 1
+    htop

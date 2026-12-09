@@ -1,0 +1,15 @@
+RINGKASAN PEMERIKSAAN LOG DAN TROUBLESHOOTING
+Sumber: BAB V bagian 5.9 dan Gambar 5.30.
+
+Hasil yang didokumentasikan:
+- Error log Apache diperiksa menggunakan tail -n 20.
+- Log memuat catatan restart Apache dan peringatan terkait sertifikat lokal.
+- Terdapat pesan bahwa direktori uji tidak memiliki DirectoryIndex dan tidak
+  diizinkan ditampilkan karena pengaturan Options -Indexes.
+- Respons 403 pada direktori uji berkaitan dengan pengamanan directory listing.
+
+Perintah pemeriksaan:
+    sudo tail -n 20 /var/log/apache2/error.log
+
+Catatan: respons 403 pada direktori uji merupakan hasil pembatasan directory
+listing yang dicatat dalam laporan, bukan bukti semua halaman website gagal.

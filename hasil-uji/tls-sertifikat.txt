@@ -1,0 +1,14 @@
+RINGKASAN PENGUJIAN SERTIFIKAT TLS
+Sumber: BAB V bagian 5.5 dan Gambar 5.10–5.14.
+
+Hasil yang didokumentasikan:
+- Sertifikat self-signed dibuat menggunakan OpenSSL dan digunakan oleh Apache.
+- Detail sertifikat situs1.local dan situs2.local diperiksa melalui Certificate Viewer.
+- Browser menampilkan "Your connection is not private" karena sertifikat
+  self-signed tidak diterbitkan oleh CA publik yang dipercaya secara bawaan.
+- Peringatan tersebut berkaitan dengan kepercayaan sertifikat, bukan bukti
+  bahwa layanan Apache berhenti.
+
+Laporan tidak memberikan fingerprint, masa berlaku, atau lokasi sertifikat
+secara lengkap dalam teks yang tersedia. Jangan menambahkan nilai tanpa
+memeriksa sertifikat aktual di server.

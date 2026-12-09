@@ -1,0 +1,236 @@
+================================================================================
+KUMPULAN PERINTAH TERMINAL - LAPORAN PROJEK AKHIR SISTEM OPERASI
+================================================================================
+
+--------------------------------------------------------------------------------
+BAB IV: IMPLEMENTASI
+--------------------------------------------------------------------------------
+
+### 4.1 Persiapan Lingkungan Linux (Gambar 4.1 - 4.4)
+sudo apt update && sudo apt upgrade -y
+sudo dpkg --configure -a
+sudo apt --fix-broken install -y
+sudo apt update
+sudo upgrade -y
+sudo apt upgrade -y
+
+### 4.2 Konfigurasi Jaringan & Pemeriksaan Sistem (Gambar 4.5 / 5.28)
+ip a
+lsb_release -a
+nproc
+free -h
+df -h /
+
+### 4.3 Instalasi Apache (Gambar 4.6 - 4.8)
+sudo apt install apache2 apache2-utils -y
+sudo systemctl enable --now apache2
+sudo systemctl status apache2
+apache2 -v
+
+### 4.4 Konfigurasi Website (Gambar 4.9)
+sudo mkdir -p /var/www/situs1 /var/www/situs2
+
+sudo tee /var/www/situs1/index.html > /dev/null <<'EOF'
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Situs 1</title></head>
+<body><h1>Selamat Datang di Situs 1</h1><p>Virtual host pertama.</p></body></html>
+EOF
+
+sudo tee /var/www/situs2/index.html > /dev/null <<'EOF'
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Situs 2</title></head>
+<body><h1>Selamat Datang di Situs 2</h1><p>Virtual host kedua.</p></body></html>
+EOF
+
+sudo chown -R www-data:www-data /var/www/situs1 /var/www/situs2
+sudo find /var/www/situs1 /var/www/situs2 -type d -exec chmod 755 {} \;
+sudo find /var/www/situs1 /var/www/situs2 -type f -exec chmod 644 {} \;
+
+### 4.5 Konfigurasi Virtual Host (Gambar 4.9 - 4.12)
+# Konfigurasi Awal HTTP (Port 80):
+sudo tee /etc/apache2/sites-available/situs1.conf > /dev/null <<'EOF'
+<VirtualHost *:80>
+    ServerName situs1.local
+    DocumentRoot /var/www/situs1
+    ErrorLog ${APACHE_LOG_DIR}/situs1_error.log
+    CustomLog ${APACHE_LOG_DIR}/situs1_access.log combined
+</VirtualHost>
+EOF
+
+sudo tee /etc/apache2/sites-available/situs2.conf > /dev/null <<'EOF'
+<VirtualHost *:80>
+    ServerName situs2.local
+    DocumentRoot /var/www/situs2
+    ErrorLog ${APACHE_LOG_DIR}/situs2_error.log
+    CustomLog ${APACHE_LOG_DIR}/situs2_access.log combined
+</VirtualHost>
+EOF
+
+# Konfigurasi Redirect HTTP ke HTTPS & Virtual Host HTTPS (Port 443):
+sudo tee /etc/apache2/sites-available/situs1.conf > /dev/null <<'EOF'
+<VirtualHost *:80>
+    ServerName situs1.local
+    Redirect permanent / https://situs1.local/
+</VirtualHost>
+
+<VirtualHost *:443>
+    ServerName situs1.local
+    DocumentRoot /var/www/situs1
+
+    SSLEngine on
+    SSLCertificateFile /etc/ssl/situs1/situs1.crt
+    SSLCertificateKeyFile /etc/ssl/situs1/situs1.key
+
+    ErrorLog ${APACHE_LOG_DIR}/situs1_error.log
+    CustomLog ${APACHE_LOG_DIR}/situs1_access.log combined
+</VirtualHost>
+EOF
+
+sudo tee /etc/apache2/sites-available/situs2.conf > /dev/null <<'EOF'
+<VirtualHost *:80>
+    ServerName situs2.local
+    Redirect permanent / https://situs2.local/
+</VirtualHost>
+
+<VirtualHost *:443>
+    ServerName situs2.local
+    DocumentRoot /var/www/situs2
+
+    SSLEngine on
+    SSLCertificateFile /etc/ssl/situs2/situs2.crt
+    SSLCertificateKeyFile /etc/ssl/situs2/situs2.key
+
+    ErrorLog ${APACHE_LOG_DIR}/situs2_error.log
+    CustomLog ${APACHE_LOG_DIR}/situs2_access.log combined
+</VirtualHost>
+EOF
+
+# Aktivasi & Validasi Virtual Host:
+sudo a2ensite situs1.conf situs2.conf
+sudo a2dissite 000-default.conf
+sudo apache2ctl configtest
+echo "ServerName localhost" | sudo tee /etc/apache2/conf-available/servername.conf
+sudo a2enconf servername
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+sudo systemctl status apache2 --no-pager
+ls /etc/apache2/sites-enabled/
+
+### 4.6 Konfigurasi Firewall dan Akses SSH (Gambar 4.13 - 4.15)
+sudo apt install openssh-server -y
+sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo allow 443/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable
+sudo ufw status verbose
+
+### 4.7 Pengamanan Dasar Apache / Hardening (Gambar 4.16 - 4.17)
+sudo sed -i 's/^ServerTokens .*/ServerTokens Prod/' /etc/apache2/conf-available/security.conf
+sudo sed -i 's/^ServerSignature .*/ServerSignature Off/' /etc/apache2/conf-available/security.conf
+sudo sed -i 's/Options Indexes FollowSymLinks/Options -Indexes +FollowSymLinks/' /etc/apache2/apache2.conf
+sudo a2enmod headers
+grep -E "^ServerTokens|^ServerSignature" /etc/apache2/conf-available/security.conf
+grep -n "Options" /etc/apache2/apache2.conf
+
+sudo tee /etc/apache2/conf-available/security-headers.conf > /dev/null <<'EOF'
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+<If "%{HTTPS} == 'on'">
+    Header always set Strict-Transport-Security "max-age=31536000"
+</If>
+EOF
+
+sudo a2enconf security-headers
+sudo sed -i 's/^\s*SSLProtocol.*/SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1/' /etc/apache2/mods-available/ssl.conf
+grep -n SSLProtocol /etc/apache2/mods-available/ssl.conf
+sudo apache2ctl configtest
+sudo systemctl restart apache2
+
+# Pengujian Directory Listing & Hosts Lokal:
+echo "127.0.0.1 situs1.local situs2.local" | sudo tee -a /etc/hosts
+curl -kI https://situs1.local
+sudo mkdir -p /var/www/situs1/uji
+sudo touch /var/www/situs1/uji/rahasia.txt
+curl -kI https://situs1.local/uji/
+sudo rm -r /var/www/situs1/uji
+
+### 4.8 Konfigurasi SSL/TLS (Gambar 4.18)
+sudo a2enmod ssl
+sudo mkdir -p /etc/ssl/situs1 /etc/ssl/situs2
+
+sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout /etc/ssl/situs1/situs1.key \
+  -out /etc/ssl/situs1/situs1.crt \
+  -subj "/C=ID/ST=Kepulauan Riau/L=Tanjungpinang/O=UMRAH/CN=situs1.local" \
+  -addext "subjectAltName=DNS:situs1.local"
+
+sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout /etc/ssl/situs2/situs2.key \
+  -out /etc/ssl/situs2/situs2.crt \
+  -subj "/C=ID/ST=Kepulauan Riau/L=Tanjungpinang/O=UMRAH/CN=situs2.local" \
+  -addext "subjectAltName=DNS:situs2.local"
+
+sudo chmod 600 /etc/ssl/situs1/situs1.key /etc/ssl/situs2/situs2.key
+
+### 4.10 Persiapan Perangkat Pengujian (Gambar 4.20)
+sudo apt install apache2-utils htop -y
+mkdir -p ~/bukti-uji
+
+
+--------------------------------------------------------------------------------
+BAB V: PENGUJIAN DAN ANALISIS
+--------------------------------------------------------------------------------
+
+### 5.2 Pengujian Ketersediaan Server (Gambar 5.1)
+sudo apache2ctl configtest
+sudo systemctl restart apache2
+sudo ss -tulpn | grep -E ':80|:443'
+
+### 5.3 Pengujian HTTP dan HTTPS (Gambar 5.2 - 5.5)
+# Perintah Command Prompt (Windows Client):
+ipconfig /flushdns
+ping situs1.local
+
+# Perintah Terminal Linux (Server):
+mkdir -p ~/bukti-uji
+systemctl is-active apache2 | tee ~/bukti-uji/01-status.txt
+curl -kI https://situs1.local | tee ~/bukti-uji/02-situs1.txt
+curl -kI https://situs2.local | tee ~/bukti-uji/03-situs2.txt
+curl -I http://situs1.local | tee ~/bukti-uji/04-redirect.txt
+openssl x509 -in /etc/ssl/situs1/situs1.crt -noout -subject -issuer -dates | tee ~/bukti-uji/05-sertifikat.txt
+echo | openssl s_client -connect situs1.local:443 -servername situs1.local 2>/dev/null | grep -E "Protocol|Cipher" | tee -a ~/bukti-uji/05-sertifikat.txt
+
+### 5.6 Pengujian Firewall dan Port (Gambar 5.15)
+systemctl status apache2 --no-pager | grep -E "Memory|CPU|Tasks"
+sudo ufw status verbose | tee ~/bukti-uji/10-ufw.txt
+sudo ss -tulpn | grep -E ':22|:80|:443' | tee -a ~/bukti-uji/10-ufw.txt
+
+### 5.7 Pengujian Response Time dan Throughput (Gambar 5.16 - 5.27)
+# Konkurensi 10 (1.000 permintaan):
+ab -n 1000 -c 10 -k https://situs1.local/ | tee ~/bukti-uji/06-ab-c10-1.txt
+ab -n 1000 -c 10 -k https://situs1.local/ | tee ~/bukti-uji/06-ab-c10-2.txt
+ab -n 1000 -c 10 -k https://situs1.local/ | tee ~/bukti-uji/06-ab-c10-3.txt
+
+# Konkurensi 50 (1.000 permintaan):
+ab -n 1000 -c 50 -k https://situs1.local/ | tee ~/bukti-uji/07-ab-c50-1.txt
+ab -n 1000 -c 50 -k https://situs1.local/ | tee ~/bukti-uji/07-ab-c50-2.txt
+ab -n 1000 -c 50 -k https://situs1.local/ | tee ~/bukti-uji/07-ab-c50-3.txt
+ab -n 1000 -c 50 https://situs1.local/ | grep -E "Failed|Non-2xx|Requests per second"
+
+# Konkurensi 100 (1.000 permintaan):
+ab -n 1000 -c 100 -k https://situs1.local/ | tee ~/bukti-uji/08-ab-c100-1.txt
+ab -n 1000 -c 100 -k https://situs1.local/ | tee ~/bukti-uji/08-ab-c100-2.txt
+ab -n 1000 -c 100 -k https://situs1.local/ | tee ~/bukti-uji/08-ab-c100-3.txt
+
+# Uji Beban Panjang (100.000 permintaan):
+ab -n 100000 -c 10 -k https://situs1.local/
+
+### 5.8 Pengujian CPU dan RAM (Gambar 5.26 - 5.29)
+vmstat
+htop
+
+### 5.9 Pemeriksaan Log dan Troubleshooting (Gambar 5.30)
+sudo tail -n 20 /var/log/apache2/error.log
+sudo tail -n 20 /var/log/apache2/situs1_error.log

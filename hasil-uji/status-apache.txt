@@ -1,0 +1,18 @@
+RINGKASAN PENGUJIAN KETERSEDIAAN APACHE
+Sumber: BAB V laporan proyek, bagian 5.2 dan Gambar 5.1.
+
+Lingkungan: Ubuntu 24.04.5 LTS; Apache HTTP Server; IP server 192.168.1.6.
+
+Hasil yang didokumentasikan:
+- `apache2ctl configtest` menghasilkan `Syntax OK`.
+- Setelah Apache direstart, port TCP 80 dan 443 terlihat berstatus LISTEN.
+- Analisis laporan menyatakan Apache berhasil dijalankan.
+
+Perintah pemeriksaan:
+    sudo apache2ctl configtest
+    sudo systemctl status apache2
+    sudo systemctl restart apache2
+    sudo ss -tulpen | grep -E ':80|:443'
+
+CATATAN: Ini ringkasan dari laporan, bukan output terminal mentah. Jalankan
+perintah di atas pada server untuk memperoleh bukti terbaru.
